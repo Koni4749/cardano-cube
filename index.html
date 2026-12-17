@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>카르다노의 3차방정식 3D 도형 해법</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./lib/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span class="topbar-tag">공통수학1 · 도형으로 보는 3차방정식</span>
+          <h1 class="topbar-title">카르다노의 3차방정식 3D 도형 해법</h1>
+        </div>
+        <div class="topbar-presets" role="tablist" aria-label="수업 예시 선택">
+          <button
+            type="button"
+            class="preset-btn is-active"
+            role="tab"
+            aria-selected="true"
+            data-preset="cardano-integer"
+          >
+            <span class="preset-kicker">예시 1 · 도형 해법</span>
+            <span class="preset-eq">x³ + 9x = 26</span>
+          </button>
+          <button
+            type="button"
+            class="preset-btn"
+            role="tab"
+            aria-selected="false"
+            data-preset="bombelli"
+          >
+            <span class="preset-kicker">예시 2 · 기하학의 벽</span>
+            <span class="preset-eq">x³ = 15x + 4</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="workspace">
+        <!-- Left: 3D Stage -->
+        <section class="stage-pane" aria-label="3D 정육면체 도형 화면">
+          <div class="stage-hud-top">
+            <div class="eq-banner">
+              <div class="eq-main" id="hud-eq-primary">x³ + 9x = 26</div>
+            </div>
+            <div class="status-pill" id="hud-status-pill">실수 도형 성립</div>
+          </div>
+
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="scene-canvas" aria-label="카르다노 3차원 정육면체 도형 모델"></canvas>
+            <div class="label-layer" id="label-layer" aria-hidden="true"></div>
+            <div class="webgl-fallback" id="webgl-fallback" hidden>
+              <p>이 브라우저에서는 3D 화면(WebGL)을 표시할 수 없습니다. 최신 Chrome, Edge, Safari에서 열어 주세요.</p>
+            </div>
+          </div>
+
+          <div class="stage-hud-bottom">
+            <span class="stage-hint">드래그: 3D 회전 · 휠/핀치: 확대·축소</span>
+            <div class="cam-controls" role="group" aria-label="화면 조작">
+              <button type="button" class="cam-btn" id="btn-cam-reset">시점 초기화</button>
+              <button type="button" class="cam-btn is-pressed" id="btn-toggle-labels" aria-pressed="true">
+                라벨
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Clean Classroom Panel -->
+        <aside class="control-pane" aria-label="도형 탐색 및 풀이 식">
+          <!-- Example 1: Summary + Explode & Piece Chips -->
+          <div id="panel-dissect">
+            <div class="pane-section">
+              <h2 class="section-title">도형 해법 핵심</h2>
+              <p class="story-text" id="dissect-summary"></p>
+            </div>
+
+            <div class="pane-section">
+              <div class="section-head">
+                <h2 class="section-title">정육면체 펼쳐 보기</h2>
+                <span class="mono-readout" id="explode-readout">18%</span>
+              </div>
+              <label class="slider-row" for="slider-explode">
+                <input type="range" id="slider-explode" min="0" max="100" step="1" value="18" />
+              </label>
+
+              <div class="piece-toggles" id="piece-toggles">
+                <button type="button" class="piece-chip is-on" data-role="primary" aria-pressed="true">
+                  <span class="swatch swatch-primary"></span>
+                  <span>x³ 정육면체 (8)</span>
+                </button>
+                <button type="button" class="piece-chip is-on" data-role="prisms" aria-pressed="true">
+                  <span class="swatch swatch-prism"></span>
+                  <span>직육면체 3개 (18)</span>
+                </button>
+                <button type="button" class="piece-chip is-on" data-role="secondary" aria-pressed="true">
+                  <span class="swatch swatch-secondary"></span>
+                  <span>덜어낼 y³ (1)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Example 2: Clean 3-Step Switcher -->
+          <div class="pane-section casus-section" id="panel-casus" hidden>
+            <div class="section-head">
+              <h2 class="section-title">단계별 탐구</h2>
+              <span class="step-hint">순서대로 눌러 보세요</span>
+            </div>
+
+            <div class="stage-tabs" role="tablist" aria-label="기하학의 벽 3단계">
+              <button type="button" class="stage-tab is-active" role="tab" aria-selected="true" data-stage="0">
+                <span class="stage-kicker">1단계</span>
+                <span class="stage-name">실수 해 확인</span>
+              </button>
+              <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="1">
+                <span class="stage-kicker">2단계</span>
+                <span class="stage-name">도형 중단</span>
+              </button>
+              <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="2">
+                <span class="stage-kicker">3단계</span>
+                <span class="stage-name">새로운 수로 돌파</span>
+              </button>
+            </div>
+
+            <div class="stage-card" id="stage-card">
+              <div class="stage-card-head">
+                <span class="conflict-badge" id="casus-badge">1단계 · 실수 해 확인</span>
+                <h3 class="conflict-title" id="casus-title">실수 정육면체 x = 4 (부피 64)</h3>
+              </div>
+              <p class="stage-caption" id="casus-caption"></p>
+            </div>
+          </div>
+
+          <!-- Formula & Conclusion -->
+          <div class="pane-section">
+            <div class="section-head">
+              <h2 class="section-title" id="formula-title">부피 분해 식과 해</h2>
+            </div>
+
+            <div class="formula-stack" id="formula-stack"></div>
+            <div class="result-strip" id="result-strip"></div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
